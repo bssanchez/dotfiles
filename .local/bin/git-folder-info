@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+#
+# Muestra en una notificación la rama y el estado de git de una carpeta.
+# Lo usa la acción "Git: rama y estado" de pcmanfm-qt
+# (.local/share/file-manager/actions/git-folder-info.desktop).
+#
+#   git-folder-info [carpeta]   (por defecto, la carpeta actual)
+
+dir="${1:-.}"
+[[ -d "$dir" ]] || dir="$(dirname "$dir")"
+
+if ! status="$(git -C "$dir" status --porcelain=v2 --branch 2>/dev/null)"; then
+  notify-send -a git -i git "Git" "$dir no está dentro de un repositorio"
+  exit 1
+fi
+
+repo="$(basename "$(git -C "$dir" rev-parse --show-toplevel)")"
+branch="" sha="" upstream="" ahead=0 behind=0
+staged=0 modified=0 untracked=0 conflicts=0
+
+while IFS= read -r line; do
+  case "$line" in
+    "# branch.head "*)     branch="${line#\# branch.head }" ;;
+    "# branch.oid "*)      sha="${line#\# branch.oid }" ;;
+    "# branch.upstream "*) upstream="${line#\# branch.upstream }" ;;
+    "# branch.ab "*)
+      read -r _ _ a b <<<"$line"
+      ahead="${a#+}" behind="${b#-}"
+      ;;
+    "? "*) ((untracked++)) ;;
+    "u "*) ((conflicts++)) ;;
+    [12]" "*)
+      xy="${line:2:2}"
+      [[ "${xy:0:1}" != "." ]] && ((staged++))
+      [[ "${xy:1:1}" != "." ]] && ((modified++))
+      ;;
+  esac
+done <<<"$status"
+
+[[ "$branch" == "(detached)" ]] && branch="HEAD desacoplado en ${sha:0:7}"
+
+body="rama: <b>$branch</b>"
+if [[ -n "$upstream" ]]; then
+  body+="\nremoto: $upstream"
+  ((ahead || behind)) && body+=" (↑$ahead ↓$behind)"
+fi
+
+if ((staged + modified + untracked + conflicts == 0)); then
+  body+="\nsin cambios"
+else
+  ((staged))    && body+="\npreparados: $staged"
+  ((modified))  && body+="\nmodificados: $modified"
+  ((untracked)) && body+="\nsin seguimiento: $untracked"
+  ((conflicts)) && body+="\nen conflicto: $conflicts"
+fi
+
+notify-send -a git -i git "$repo" "$(printf '%b' "$body")"

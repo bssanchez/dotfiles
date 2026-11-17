@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Action
+Name=Git: rama y estado
+Icon=git
+Profiles=dir;
+
+# libfm-qt ya pone comillas a %f (g_shell_quote), por eso va fuera de las comillas
+# simples. Se llama con $HOME porque ~/.local/bin no está en el PATH de Hyprland.
+[X-Action-Profile dir]
+MimeTypes=inode/directory;
+ShowIfTrue=git -C %f rev-parse --is-inside-work-tree
+Exec=sh -c 'exec "$HOME/.local/bin/git-folder-info" "$1"' git-folder-info %f

@@ -47,6 +47,9 @@ CONFIGS=(
   .cheatsheet
   .local/share/rofi
 
+  # Acciones del menú contextual de pcmanfm-qt (libfm-qt)
+  .local/share/file-manager
+
   # Fondo de pantalla aleatorio cada 10 min
   .config/systemd/user/wallpaper.service
   .config/systemd/user/wallpaper.timer
@@ -79,6 +82,7 @@ SCRIPTS=(
   colortest-slim
   colorview
   nerdfetch
+  git-folder-info
 )
 
 # Enlaces que no siguen la regla "misma ruta": "<destino en $HOME>:<origen en el repo>"
