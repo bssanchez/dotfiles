@@ -42,6 +42,7 @@ export CHROME_BIN=/usr/bin/brave-nightly
 export BROWSER="brave-nightly"
 export EDITOR="nvim"
 export PATH=/usr/local/bin:$ANDROID_HOME/tools:$ANDROID_HOME/tools/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$HOME/.local/bin:/opt/flutter/bin:$GOPATH/bin:$SCALA_COURSIER_HOME/bin:$PATH
+export SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/ssh-agent.socket
 
 # Antidote — compinit va antes porque los plugins de omz llaman a compdef al cargar
 fpath=(${ZDOTDIR:-$HOME}/completions $fpath)
@@ -123,3 +124,6 @@ bindkey '\eOF'    end-of-line
 
 [ -f /opt/miniconda3/etc/profile.d/conda.sh ] && source /opt/miniconda3/etc/profile.d/conda.sh
 # export PATH=/home/kid_goth/.opencode/bin:$PATH  # instalador curl de opencode 1.x; se usa el paquete de Arch
+
+# CerberusHooks CLI
+export PATH="/home/kid_goth/.cerberus/bin:$PATH"

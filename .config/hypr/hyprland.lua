@@ -62,6 +62,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("blueman-applet")
 	hl.exec_cmd("cliphist wipe")
 	hl.exec_cmd("~/.config/hypr/scripts/start-keyring.sh")
+	hl.exec_cmd("systemctl --user start hyprpolkitagent")
 end)
 
 -------------------------------
@@ -520,6 +521,15 @@ hl.window_rule({
 	float = true,
 	center = true,
 	size = { 800, 500 },
+})
+
+hl.window_rule({
+	name = "share-picker-rules",
+	match = { class = "^(hyprland-share-picker)$" },
+
+	float = true,
+	center = true,
+	size = { 600, 400 },
 })
 
 hl.window_rule({
