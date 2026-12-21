@@ -9,4 +9,13 @@ fi
 # No lanzar si ya está corriendo
 pidof hyprlock && exit
 
-hyprlock
+hyprlock &
+LOCK=$!
+
+# Interferencia de TV vieja sobre el fondo; se apaga al desbloquear
+"$HOME/.config/hypr/scripts/lock-glitch.sh" "$LOCK" &
+GLITCH=$!
+
+wait "$LOCK"
+kill "$GLITCH" 2>/dev/null
+wait "$GLITCH" 2>/dev/null
